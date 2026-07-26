@@ -4,6 +4,24 @@
 
 系统每天固定加入 3 道新题，并使用简化的 SM-2 算法安排旧题复习。所有进度保存在本地 JSON 文件中，不需要数据库和账号。
 
+## 界面预览
+
+### 学习进度与未来预测
+
+![学习进度与未来预测](docs/images/progress-overview.png)
+
+### 明日待做题目
+
+![明日待做题目](docs/images/tomorrow-tasks.png)
+
+### 高频题目列表
+
+![高频题目列表](docs/images/problem-list.png)
+
+### 学习分享卡片
+
+![学习分享卡片](docs/images/study-share-card.png)
+
 ## 当前功能
 
 ### 复习刷题
