@@ -242,4 +242,6 @@ leetcode-freq/
 
 ## License
 
-[MIT](LICENSE)
+本项目基于 [jadehare818/leetcode-hot100](https://github.com/jadehare818/leetcode-hot100) 修改。
+
+本项目采用 [MIT License](LICENSE)。
