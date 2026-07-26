@@ -1,0 +1,19 @@
+{
+  "daily_quota": {
+    "weekday": 3,
+    "weekend": 3
+  },
+  "review_intervals_days": [1, 2, 4, 7, 15, 30, 60],
+  "sm2": {
+    "first_interval_days": 3,
+    "second_interval_days": 6,
+    "maximum_growth_factor": 2.0,
+    "maximum_interval_days": 180
+  },
+  "overdue_alert_days": 3,
+  "history_count_overrides": {
+    "2026-07-19": 10
+  },
+  "day_boundary_hour": 4,
+  "port": 5001
+}

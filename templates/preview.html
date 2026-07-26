@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% block title %}复习预告 · Memory 的高频题{% endblock %}
+{% block content %}
+{% set peak = namespace(value=1) %}
+{% for item in chart %}{% if item.total > peak.value %}{% set peak.value = item.total %}{% endif %}{% endfor %}
+{% set weekday_zh = ['一','二','三','四','五','六','日'] %}
+<section class="calendar-bars preview-bars" aria-label="过去 7 天完成量与未来 14 天预测柱状图">
+  <h2 data-chapter="I">过去 7 天 / 未来预测</h2>
+  <div class="preview-summary" aria-label="刷题总体进度">
+    <div class="preview-summary-item">
+      <span class="preview-summary-label">已刷题目</span>
+      <strong>{{ selected.stats.done }}</strong>
+    </div>
+    <div class="preview-summary-item">
+      <span class="preview-summary-label">题目总数</span>
+      <strong>{{ selected.stats.total }}</strong>
+    </div>
+    <div class="preview-summary-item">
+      <span class="preview-summary-label">当前进度</span>
+      <strong>{{ selected.stats.progress }}<small>%</small></strong>
+    </div>
+    <div class="preview-summary-item">
+      <span class="preview-summary-label">预计剩余</span>
+      {% if selected.stats.reachable %}
+        <strong>{{ selected.stats.days_left }}<small> 天</small></strong>
+        <span class="preview-summary-note">预计 {{ selected.stats.finish_date }} 刷完</span>
+      {% else %}
+        <strong>—</strong>
+      {% endif %}
+    </div>
+  </div>
+  <div class="bars-wrap preview-bars-wrap" style="--max-total: {{ peak.value }};">
+  {% for item in chart %}
+    <div class="bar-col {{ item.kind }} {% if item.is_weekend %}weekend{% endif %}"
+       style="--total: {{ item.total }}; --rev: {{ item.review }}; --new-q: {{ item.new }};"
+       data-day-index="{{ item.day_index }}" data-total="{{ item.total }}"
+       title="第 {{ item.day_index }} 格 · {{ item.date }} · 周{{ weekday_zh[item.weekday] }} · {% if item.kind == 'history' %}{{ item.solid }} 道很稳 + {{ item.forgot }} 道卡住 = {{ item.total }} 道{% else %}{{ item.review }} 道预测复习 + {{ item.new }} 道新题 = {{ item.total }} 道{% endif %}">
+      <div class="bar-count">{{ item.total }}</div>
+      <div class="bar-fill">
+        {% if item.kind == 'history' %}
+          {% if item.solid %}<div class="bar-fill-history-solid" style="flex-grow: {{ item.solid }};"></div>{% endif %}
+          {% if item.forgot %}<div class="bar-fill-history-forgot" style="flex-grow: {{ item.forgot }};"></div>{% endif %}
+        {% else %}
+          {% if item.review %}<div class="bar-fill-review" style="flex-grow: {{ item.review }};"></div>{% endif %}
+          {% if item.new %}<div class="bar-fill-new" style="flex-grow: {{ item.new }};"></div>{% endif %}
+        {% endif %}
+      </div>
+      <div class="bar-day">{{ item.date[8:]|int }}</div>
+      <div class="bar-weekday">周{{ weekday_zh[item.weekday] }}</div>
+    </div>
+  {% endfor %}
+  </div>
+  <div class="calendar-legend preview-legend">
+    <span class="legend-item"><span class="swatch swatch-history-solid"></span>过去 7 天很稳</span>
+    <span class="legend-item"><span class="swatch swatch-history-forgot"></span>过去 7 天卡住</span>
+    <span class="legend-item"><span class="swatch swatch-review"></span>未来 14 天预测复习</span>
+    <span class="legend-item"><span class="swatch swatch-solve"></span>未来每天 3 道新题</span>
+  </div>
+</section>
+
+{% macro review_cards(items, actionable=true) %}
+{% if items %}<div class="cards">
+{% for p in items %}
+  <article class="card due-review {{ 'overdue' if p.is_overdue else '' }}" data-pid="{{ p.id }}">
+    <div class="card-head"><span class="pid">#{{ p.id }}</span><span class="cat">{{ p.category }}</span><span class="diff diff-{{ p.difficulty }}">{{ p.difficulty }}</span></div>
+    <a href="https://leetcode.cn/problems/{{ p.slug }}/" target="_blank" rel="noopener" class="title">{{ p.title }} ↗</a>
+    <div class="meta">复习阶段 {{ p.review_stage + 1 }} · 到期日期 {{ p.next_review }}</div>
+    <div class="actions">
+      <button class="btn easy" data-review="easy" data-pid="{{ p.id }}">😄 秒 A</button>
+      <button class="btn hard" data-review="hard" data-pid="{{ p.id }}">😩 卡住</button>
+      <button class="btn ghost" data-postpone data-pid="{{ p.id }}">明天再做</button>
+    </div>
+  </article>
+{% endfor %}
+</div>{% else %}<p class="empty">没有复习题。</p>{% endif %}
+{% endmacro %}
+
+<h2 data-chapter="II">{{ selected.date }} <span class="cat-count">{{ selected.today_queue|length }}</span></h2>
+{% if selected.today_queue %}
+<div class="cards">
+{% for p in selected.today_queue %}
+  <article class="card {{ 'new-problem' if p.item_type == 'new' else 'due-review' }} {{ 'overdue' if p.is_overdue else '' }}" data-pid="{{ p.id }}">
+    <div class="card-head">
+      <span class="pid">#{{ p.id }}</span>
+      <span class="cat">{{ p.category }}</span>
+      <span class="diff diff-{{ p.difficulty }}">{{ p.difficulty }}</span>
+      {% if p.item_type == 'new' %}
+        <span class="st {{ 'st-forgot' if p.new_label == '昨日遗留' else 'st-todo' }}">{{ p.new_label }}</span>
+      {% endif %}
+    </div>
+    <a href="https://leetcode.cn/problems/{{ p.slug }}/" target="_blank" rel="noopener" class="title">{{ p.title }} ↗</a>
+    {% if p.item_type == 'new' %}
+      <div class="meta">复习阶段 0 · 尚未首刷</div>
+    {% else %}
+      <div class="meta">复习阶段 {{ p.review_stage + 1 }} · 到期日期 {{ p.next_review }}</div>
+    {% endif %}
+    <div class="actions">
+      {% if p.item_type == 'new' %}
+        <button class="btn easy" data-solve="solid" data-pid="{{ p.id }}">😄 秒 A</button>
+        <button class="btn hard" data-solve="forgot" data-pid="{{ p.id }}">😩 卡住</button>
+      {% else %}
+        <button class="btn easy" data-review="easy" data-pid="{{ p.id }}">😄 秒 A</button>
+        <button class="btn hard" data-review="hard" data-pid="{{ p.id }}">😩 卡住</button>
+        <button class="btn ghost" data-postpone data-pid="{{ p.id }}">明天再做</button>
+      {% endif %}
+    </div>
+  </article>
+{% endfor %}
+</div>
+{% else %}
+<p class="empty">今天没有待完成的题目。</p>
+{% endif %}
+
+<h2 data-chapter="III">明天待做 · {{ selected.tomorrow_date }} <span class="cat-count">{{ selected.tomorrow_queue|length }}</span></h2>
+{% if selected.tomorrow_queue %}
+<div class="cards">
+{% for p in selected.tomorrow_queue %}
+  <article class="card {{ 'new-problem' if p.item_type == 'new' else 'due-review' }} {{ 'overdue' if p.is_overdue else '' }}" data-pid="{{ p.id }}">
+    <div class="card-head">
+      <span class="pid">#{{ p.id }}</span>
+      <span class="cat">{{ p.category }}</span>
+      <span class="diff diff-{{ p.difficulty }}">{{ p.difficulty }}</span>
+      <span class="st {{ 'st-forgot' if p.new_label in ('今日未完成', '到期复习') else 'st-todo' }}">{{ p.new_label }}</span>
+    </div>
+    <a href="https://leetcode.cn/problems/{{ p.slug }}/" target="_blank" rel="noopener" class="title">{{ p.title }} ↗</a>
+    {% if p.item_type == 'new' %}
+      <div class="meta">复习阶段 0 · 尚未首刷</div>
+    {% else %}
+      <div class="meta">复习阶段 {{ p.review_stage + 1 }} · 到期日期 {{ p.next_review }}</div>
+    {% endif %}
+    <div class="actions">
+      {% if p.item_type == 'new' %}
+        <button class="btn easy" data-solve="solid" data-pid="{{ p.id }}">😄 秒 A</button>
+        <button class="btn hard" data-solve="forgot" data-pid="{{ p.id }}">😩 卡住</button>
+      {% else %}
+        <button class="btn easy" data-review="easy" data-pid="{{ p.id }}">😄 秒 A</button>
+        <button class="btn hard" data-review="hard" data-pid="{{ p.id }}">😩 卡住</button>
+      {% endif %}
+    </div>
+  </article>
+{% endfor %}
+</div>
+{% else %}
+<p class="empty">明天没有待完成的题目。</p>
+{% endif %}
+
+<h2 data-chapter="IV">今天已做 <span class="cat-count">{{ d.completed_today|length }}</span></h2>
+{% if d.completed_today %}<div class="cards">
+{% for p in d.completed_today %}
+  <article class="card completed" data-pid="{{ p.id }}">
+    <div class="card-head"><span class="pid">#{{ p.id }}</span><span class="cat">{{ p.category }}</span><span class="diff diff-{{ p.difficulty }}">{{ p.difficulty }}</span></div>
+    <a href="https://leetcode.cn/problems/{{ p.slug }}/" target="_blank" rel="noopener" class="title">{{ p.title }} ↗</a>
+    <div class="meta">复习阶段 {{ p.review_stage + 1 }} · 本次结果 {{ p.result }} · 新间隔 {{ p.review_interval_days }} 天 · 下次复习 {{ p.next_review or '—' }}</div>
+  </article>
+{% endfor %}
+</div>{% else %}<p class="empty">今天还没有完成题目。</p>{% endif %}
+{% endblock %}

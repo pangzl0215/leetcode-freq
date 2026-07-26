@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}#{{ p.id }} {{ p.title }}{% endblock %}
+{% block content %}
+{% set status_zh = {'todo':'未刷','forgot':'卡住','shaky':'卡住','solid':'很稳','archived':'已完成复习'} %}
+
+<a href="{{ url_for('problems_page') }}" class="back">← 返回题库</a>
+
+<header class="detail-header">
+  <div class="pid-line">#{{ p.id }} · {{ p.category }} · <span class="diff diff-{{ p.difficulty }}">{{ p.difficulty }}</span></div>
+  <h1>{{ p.title }}</h1>
+  <div class="meta-row">
+    <span class="kv"><span class="k">状态</span> <span class="v"><span class="st st-{{ entry.status }}">{{ status_zh[entry.status] }}</span></span></span>
+    <span class="kv"><span class="k">下次复习</span> <span class="v">{{ entry.next_review or '—' }}</span></span>
+    <span class="kv"><span class="k">复习阶段</span> <span class="v">{{ entry.review_stage + 1 if entry.review_stage >= 0 else '—' }}</span></span>
+  </div>
+</header>
+
+<div class="link-row">
+  <a href="https://leetcode.cn/problems/{{ p.slug }}/" target="_blank" rel="noopener">在力扣打开 ↗</a>
+</div>
+
+<h3>操作</h3>
+<div class="actions big">
+  {% if entry.status == 'todo' %}
+    <span>刚刷完这道</span>
+    <button class="btn easy" data-solve="solid" data-pid="{{ p.id }}">很稳</button>
+    <button class="btn hard" data-solve="forgot" data-pid="{{ p.id }}">卡住</button>
+  {% else %}
+    <span>复习打分</span>
+    <button class="btn easy" data-review="easy" data-pid="{{ p.id }}">😄 秒 A</button>
+    <button class="btn hard" data-review="hard" data-pid="{{ p.id }}">😩 卡住</button>
+    <button class="btn ghost" data-postpone data-pid="{{ p.id }}">明天再做</button>
+  {% endif %}
+</div>
+
+<h3>历史</h3>
+<ul class="history">
+{% for h in entry.history|reverse %}
+  <li>{{ h.date }} · {{ h.action }}{% if h.status %} → {{ h.status }}{% endif %}{% if h.score %} · {{ h.score }}{% endif %}</li>
+{% endfor %}
+{% if not entry.history %}<li class="empty">还没有记录</li>{% endif %}
+</ul>
+
+{% endblock %}

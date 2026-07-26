@@ -1,0 +1,35 @@
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+.claude/
+
+# 数据分支专用说明，只在 data-<user> 分支根目录出现，不进 main
+_BRANCH_README.md
+
+# 构建产物（.app 是本机生成，不进 git）
+dist/
+
+# 敏感凭证
+.env
+
+# 私人数据 —— 不上传公开仓库
+config.local.json
+data/progress.local.json
+data/study-notes.md
+data/autocommit.log
+data/autocommit.err.log
+data/feishu.log
+data/feishu.err.log
+data/sync-personal.log
+data/sync-personal.err.log
+
+# 你写的题解代码不上传，只保留目录结构和模板
+solutions/*/[0-9]*.py
+solutions/*/[0-9]*.go
+solutions/*/[0-9]*.cpp
+solutions/*/[0-9]*.java
+
+# 备份文件
+data/progress.backup.*.json
+data/app.log

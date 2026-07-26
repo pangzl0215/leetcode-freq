@@ -1,0 +1,133 @@
+{
+  "categories": [
+    {
+      "name": "哈希",
+      "problems": [
+        {"id": 128, "title": "最长连续序列", "slug": "longest-consecutive-sequence", "difficulty": "中等"},
+        {"id": 49, "title": "字母异位词分组", "slug": "group-anagrams", "difficulty": "中等"}
+      ]
+    },
+    {
+      "name": "普通数组",
+      "problems": [
+        {"id": 53, "title": "最大子数组和", "slug": "maximum-subarray", "difficulty": "中等"},
+        {"id": 56, "title": "合并区间", "slug": "merge-intervals", "difficulty": "中等"},
+        {"id": 88, "title": "合并两个有序数组", "slug": "merge-sorted-array", "difficulty": "简单"},
+        {"id": 189, "title": "轮转数组", "slug": "rotate-array", "difficulty": "中等"},
+        {"id": 912, "title": "排序数组", "slug": "sort-an-array", "difficulty": "中等"}
+      ]
+    },
+    {
+      "name": "双指针",
+      "problems": [
+        {"id": 11, "title": "盛水最多的容器", "slug": "container-with-most-water", "difficulty": "中等"},
+        {"id": 15, "title": "三数之和", "slug": "3sum", "difficulty": "中等"},
+        {"id": 42, "title": "接雨水", "slug": "trapping-rain-water", "difficulty": "困难"}
+      ]
+    },
+    {
+      "name": "滑动窗口",
+      "problems": [
+        {"id": 3, "title": "无重复字符的最长子串", "slug": "longest-substring-without-repeating-characters", "difficulty": "中等"}
+      ]
+    },
+    {
+      "name": "子串",
+      "problems": [
+        {"id": 560, "title": "和为 K 的子数组", "slug": "subarray-sum-equals-k", "difficulty": "中等"},
+        {"id": 239, "title": "滑动窗口最大值", "slug": "sliding-window-maximum", "difficulty": "困难"}
+      ]
+    },
+    {
+      "name": "字符串",
+      "problems": [
+        {"id": 415, "title": "字符串相加", "slug": "add-strings", "difficulty": "简单"}
+      ]
+    },
+    {
+      "name": "链表",
+      "problems": [
+        {"id": 206, "title": "反转链表", "slug": "reverse-linked-list", "difficulty": "简单"},
+        {"id": 19, "title": "删除链表的倒数第 N 个结点", "slug": "remove-nth-node-from-end-of-list", "difficulty": "中等"},
+        {"id": 234, "title": "回文链表", "slug": "palindrome-linked-list", "difficulty": "简单"},
+        {"id": 148, "title": "排序链表", "slug": "sort-list", "difficulty": "中等"},
+        {"id": 141, "title": "环形链表", "slug": "linked-list-cycle", "difficulty": "简单"},
+        {"id": 142, "title": "环形链表 II", "slug": "linked-list-cycle-ii", "difficulty": "中等"},
+        {"id": 21, "title": "合并两个有序列表", "slug": "merge-two-sorted-lists", "difficulty": "简单"},
+        {"id": 25, "title": "K 个一组翻转链表", "slug": "reverse-nodes-in-k-group", "difficulty": "困难"},
+        {"id": 23, "title": "合并 K 个升序链表", "slug": "merge-k-sorted-lists", "difficulty": "困难"},
+        {"id": 146, "title": "LRU 缓存", "slug": "lru-cache", "difficulty": "中等"}
+      ]
+    },
+    {
+      "name": "二叉树",
+      "problems": [
+        {"id": 94, "title": "二叉树的中序遍历（递归 + 迭代）", "slug": "binary-tree-inorder-traversal", "difficulty": "简单"},
+        {"id": 101, "title": "对称二叉树", "slug": "symmetric-tree", "difficulty": "简单"},
+        {"id": 102, "title": "二叉树的层序遍历", "slug": "binary-tree-level-order-traversal", "difficulty": "中等"},
+        {"id": 105, "title": "从前序与中序遍历序列构造二叉树", "slug": "construct-binary-tree-from-preorder-and-inorder-traversal", "difficulty": "中等"},
+        {"id": 236, "title": "二叉树的最近公共祖先", "slug": "lowest-common-ancestor-of-a-binary-tree", "difficulty": "中等"},
+        {"id": 112, "title": "路径总和", "slug": "path-sum", "difficulty": "简单"}
+      ]
+    },
+    {
+      "name": "栈",
+      "problems": [
+        {"id": 20, "title": "有效的括号", "slug": "valid-parentheses", "difficulty": "简单"}
+      ]
+    },
+    {
+      "name": "动态规划",
+      "problems": [
+        {"id": 70, "title": "爬楼梯", "slug": "climbing-stairs", "difficulty": "简单"},
+        {"id": 198, "title": "打家劫舍 I", "slug": "house-robber", "difficulty": "中等"},
+        {"id": 213, "title": "打家劫舍 II", "slug": "house-robber-ii", "difficulty": "中等"},
+        {"id": 121, "title": "买卖股票的最佳时机 I", "slug": "best-time-to-buy-and-sell-stock", "difficulty": "简单"},
+        {"id": 122, "title": "买卖股票的最佳时机 II", "slug": "best-time-to-buy-and-sell-stock-ii", "difficulty": "中等"},
+        {"id": 123, "title": "买卖股票的最佳时机 III", "slug": "best-time-to-buy-and-sell-stock-iii", "difficulty": "困难"},
+        {"id": 322, "title": "零钱兑换", "slug": "coin-change", "difficulty": "中等"},
+        {"id": 139, "title": "单词拆分", "slug": "word-break", "difficulty": "中等"},
+        {"id": 300, "title": "最长递增子序列", "slug": "longest-increasing-subsequence", "difficulty": "中等"},
+        {"id": 5, "title": "最长回文子串", "slug": "longest-palindromic-substring", "difficulty": "中等"},
+        {"id": 1143, "title": "最长公共子序列", "slug": "longest-common-subsequence", "difficulty": "中等"},
+        {"id": 72, "title": "编辑距离", "slug": "edit-distance", "difficulty": "中等"}
+      ]
+    },
+    {
+      "name": "回溯",
+      "problems": [
+        {"id": 46, "title": "全排列", "slug": "permutations", "difficulty": "中等"},
+        {"id": 39, "title": "组合总和", "slug": "combination-sum", "difficulty": "中等"},
+        {"id": 22, "title": "括号生成", "slug": "generate-parentheses", "difficulty": "中等"},
+        {"id": 79, "title": "单词搜索", "slug": "word-search", "difficulty": "中等"},
+        {"id": 131, "title": "分割回文字符串", "slug": "palindrome-partitioning", "difficulty": "中等"}
+      ]
+    },
+    {
+      "name": "堆",
+      "problems": [
+        {"id": 215, "title": "数组中的第 K 个最大元素", "slug": "kth-largest-element-in-an-array", "difficulty": "中等"},
+        {"id": 347, "title": "前 K 个高频元素", "slug": "top-k-frequent-elements", "difficulty": "中等"}
+      ]
+    },
+    {
+      "name": "二分查找",
+      "problems": [
+        {"id": 35, "title": "搜索插入位置", "slug": "search-insert-position", "difficulty": "简单"}
+      ]
+    },
+    {
+      "name": "矩阵",
+      "problems": [
+        {"id": 54, "title": "螺旋矩阵", "slug": "spiral-matrix", "difficulty": "中等"},
+        {"id": 48, "title": "旋转图像", "slug": "rotate-image", "difficulty": "中等"}
+      ]
+    },
+    {
+      "name": "图论",
+      "problems": [
+        {"id": 200, "title": "岛屿数量", "slug": "number-of-islands", "difficulty": "中等"}
+      ]
+    }
+  ]
+}

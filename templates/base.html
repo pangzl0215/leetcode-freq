@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}Memory 的高频题{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<nav class="topnav">
+  <div class="brand">Memory<em>的高频题</em></div>
+  <a href="{{ url_for('preview_page') }}" class="{% if request.endpoint == 'preview_page' %}active{% endif %}">复习刷题</a>
+  <a id="problem-set-link" href="/题库/" class="nav-link {% if request.endpoint == 'problems_page' %}active{% endif %}">高频题单</a>
+  <span class="spacer"></span>
+  <span class="today-tag">{{ (self._TemplateReference__context.get('d') or {}).get('date') or '' }}</span>
+  <button id="open-checkin-card" class="icon-btn" title="生成打卡卡片" aria-label="生成打卡卡片">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/>
+      <polyline points="16 6 12 2 8 6"/>
+      <line x1="12" y1="2" x2="12" y2="15"/>
+    </svg>
+  </button>
+  <button id="open-settings" class="icon-btn" title="设置" aria-label="设置">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="3"/>
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+    </svg>
+  </button>
+</nav>
+
+{# ========== 设置弹窗 ========== #}
+<div id="settings-backdrop" class="modal-backdrop" hidden>
+  <div class="modal" role="dialog" aria-labelledby="settings-title" aria-modal="true">
+    <div class="modal-head">
+      <h3 id="settings-title">设置</h3>
+      <button class="modal-close" id="close-settings" aria-label="关闭">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="setting-block">
+        <div class="setting-label">
+          <span class="k">每日新题</span>
+          <span class="hint-inline">当前固定每天新增 3 道，未完成题会顺延</span>
+        </div>
+        <div class="setting-row">
+          <label>工作日 <input type="number" id="quota-weekday" value="3" disabled></label>
+          <label>周末 <input type="number" id="quota-weekend" value="3" disabled></label>
+        </div>
+      </div>
+
+      <div class="setting-block">
+        <div class="setting-label">
+          <span class="k">阶段显示参考（天）</span>
+          <span class="hint-inline">只影响阶段标签，实际日期由 SM-2 计算</span>
+        </div>
+        <input type="text" id="intervals" placeholder="1, 2, 4, 7, 15, 30, 60">
+      </div>
+
+      <div class="setting-block">
+        <div class="setting-label">
+          <span class="k">逾期警告阈值</span>
+          <span class="hint-inline">超过这个天数才算逾期，显示红色徽章</span>
+        </div>
+        <label class="setting-row">
+          <input type="number" id="overdue" min="0" max="30" step="1"> 天
+        </label>
+      </div>
+
+      <div class="setting-block">
+        <div class="setting-label">
+          <span class="k">每天几点结束</span>
+          <span class="hint-inline">默认 04:00。当天 04:00 到次日 03:59:59 视为同一个学习日</span>
+        </div>
+        <div class="setting-row">
+          <select id="day-boundary">
+            <option value="0">00:00 · 自然日</option>
+            <option value="0.5">00:30</option>
+            <option value="1">01:00</option>
+            <option value="1.5">01:30</option>
+            <option value="2">02:00</option>
+            <option value="2.5">02:30</option>
+            <option value="3">03:00</option>
+            <option value="3.5">03:30</option>
+            <option value="4">04:00 · 默认</option>
+            <option value="4.5">04:30</option>
+            <option value="5">05:00</option>
+            <option value="5.5">05:30</option>
+            <option value="6">06:00</option>
+          </select>
+        </div>
+        <div class="setting-warn">⚠️ 频繁改动会让当天的完成数暂时看起来变化，建议只在初次配置时调整。</div>
+      </div>
+
+      <div class="setting-note">
+        改动写入 <code>config.local.json</code>，不进 git。刷新页面立即生效。
+      </div>
+    </div>
+    <div class="modal-foot">
+      <span id="settings-hint" class="hint"></span>
+      <button id="save-settings" class="btn primary">保存</button>
+    </div>
+  </div>
+</div>
+<main>
+{% block content %}{% endblock %}
+</main>
+
+{# ============================================================ #}
+{# 分享 modal：两种卡片切换（Check-in 打卡卡 / Calendar 节奏卡）    #}
+{# ============================================================ #}
+<div id="checkin-backdrop" class="modal-backdrop" hidden>
+  <div class="checkin-modal" role="dialog" aria-labelledby="checkin-title" aria-modal="true">
+    <div class="checkin-modal-head">
+      <h3 id="checkin-title">分享卡片</h3>
+      <div class="checkin-tabs" role="tablist">
+        <button class="checkin-tab active" data-card="checkin" role="tab">打卡卡片</button>
+        <button class="checkin-tab" data-card="calendar" role="tab">Calendar 卡片</button>
+      </div>
+      <button class="modal-close" id="close-checkin" aria-label="关闭">×</button>
+    </div>
+    <div class="checkin-modal-body">
+      {# Check-in 卡：直接 DOM 渲染 #}
+      <div id="checkin-card" class="checkin-card" data-card-view="checkin"></div>
+      {# Calendar 卡：用 iframe 嵌 /calendar-card 页 —— 避免样式跟 dashboard 打架 #}
+      <iframe id="calendar-card-frame" data-card-view="calendar"
+              src="about:blank"
+              title="Calendar card preview" hidden></iframe>
+    </div>
+    <div class="checkin-modal-foot">
+      <span id="checkin-hint" class="hint"></span>
+      <button id="send-checkin-feishu" class="btn ghost">Send to Feishu</button>
+      <button id="save-checkin" class="btn ghost">Save</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script src="{{ url_for('static', filename='checkin.js', v='20260724-2') }}"></script>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+{% block extra_scripts %}{% endblock %}
+</body>
+</html>
